@@ -6,7 +6,11 @@
 //
 
 import Foundation
+import SwiftData
+@Model
+//struct BirthdaysAppApp {
     //adding name and birthday
+
 class Friend {
     var name : String
     var birthday : Date

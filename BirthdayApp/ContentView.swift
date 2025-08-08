@@ -6,28 +6,28 @@
 //
 
 import SwiftUI
-
+import SwiftData
 struct ContentView: View {
     //var body: some View {
     
-    @State private var friends: [Friend] = [
-    Friend (name: "Juliana", birthday: .now),
-    Friend (name: "Jonathan", birthday: .now)
-      ]
+    @Query private var friends: [Friend]
+    @Environment(\.modelContext) private var context
     @State private var newName = ""
     @State private var newBirthday = Date.now
     
-    
+ 
     var body: some View {
         NavigationStack {
             
-            List(friends, id:\.name) { friend in
+            ForEach(friends) { friend in
                 HStack {
-                    Text(friend.name)
-                    Spacer()
-                    Text(friend.birthday, format: .dateTime.month(.wide).day().year())
+                        Text(friend.name)
+                        Spacer()
+                        Text(friend.birthday, format: .dateTime.month(.wide).day().year())
                 }
-            }
+            }.onDelete(perform:deleteFriend)
+            
+        }
             .navigationTitle("Birthdays")
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .center, spacing:20){
@@ -40,7 +40,7 @@ struct ContentView: View {
                     Button("Save") {
                         let newFriend =
                         Friend(name:newName, birthday:newBirthday)
-                        friends.append(newFriend)
+                        context.insert(newFriend)
                         newName = ""
                         newBirthday = .now
                     }
@@ -49,11 +49,17 @@ struct ContentView: View {
                 .padding()
                 .background(.bar)
         }
-        }
     }
     //}
+    func deleteFriend(at offsets: IndexSet){
+        for index in offsets {
+            let friendToDelete = friends[index]
+            context.delete(friendToDelete)
+        }
+    }
 }
 
 #Preview {
     ContentView()
+        .modelContainer(for: Friend.self,inMemory:true)
 }
